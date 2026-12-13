@@ -1,0 +1,21 @@
+# KiCad local/temp files
+*.kicad_prl
+*.lck
+_autosave-*
+*-backups/
+fp-info-cache
+~*
+
+# Fabrication Toolkit rolling backups (the current output in production/ is tracked)
+production/backups/
+
+# Firmware build output and editor caches
+firmware/build/
+.cache/
+
+# Bambu Studio CLI slicing result
+result.json
+
+# Python
+__pycache__/
+*.pyc

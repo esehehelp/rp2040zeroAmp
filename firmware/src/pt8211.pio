@@ -1,0 +1,40 @@
+; PT8211 serial output: 16 bit, LSB-justified ("Japanese" format), MSB first.
+;
+; One 32-bit TX word per stereo frame, shifted out MSB first:
+;   bits 31..16 = the channel sent while WS is high
+;   bits 15..0  = the channel sent while WS is low
+;
+; Each channel slot is 20 BCK periods: 4 padding bits, then the 16 data bits
+; right up to the WS edge. The PT8211 keeps the last 16 bits before the edge.
+; With two PIO clocks per bit a frame takes 80 PIO clocks, which divides the
+; 153.6 MHz system clock exactly at both 48 kHz (/40) and 192 kHz (/10).
+;
+; DIN changes on the falling edge of BCK; the PT8211 samples on the rising edge.
+;
+; side-set: bit 0 = BCK, bit 1 = WS (WS must be the pin right after BCK)
+
+.program pt8211
+.side_set 2
+
+.wrap_target
+    set y, 2          side 0b01   ; BCK up: clocks in the LSB of the previous frame
+pad_high:
+    nop               side 0b10   ; WS high, BCK down
+    jmp y-- pad_high  side 0b11   ; 3 padding bits
+    nop               side 0b10   ; 4th padding bit
+    set x, 14         side 0b11
+data_high:
+    out pins, 1       side 0b10
+    jmp x-- data_high side 0b11   ; 15 data bits
+    out pins, 1       side 0b10   ; 16th bit (LSB)
+    set y, 2          side 0b11
+pad_low:
+    nop               side 0b00   ; WS low, BCK down
+    jmp y-- pad_low   side 0b01
+    nop               side 0b00
+    set x, 14         side 0b01
+data_low:
+    out pins, 1       side 0b00
+    jmp x-- data_low  side 0b01
+    out pins, 1       side 0b00   ; 16th bit (LSB)
+.wrap

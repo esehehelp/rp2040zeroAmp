@@ -1,0 +1,14 @@
+; WS2812 driver, 10 PIO clocks per bit (PIO clock = 8 MHz for 800 kHz).
+; 24-bit words, MSB first, left-justified in the TX word.
+
+.program ws2812
+.side_set 1
+
+.wrap_target
+bitloop:
+    out x, 1        side 0 [2]
+    jmp !x do_zero  side 1 [1]
+    jmp bitloop     side 1 [4]
+do_zero:
+    nop             side 0 [4]
+.wrap
